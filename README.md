@@ -1,24 +1,27 @@
-# Roblox AI Voice Studio
+# BloxVoice TTS Studio
 
-Aplikasi web TTS Bahasa Indonesia dengan preset karakter pria/wanita, emosi, pemutar audio, dan unduhan MP3.
+Aplikasi text-to-speech bahasa Indonesia berbasis FastAPI + Edge TTS.
 
-## Menjalankan di komputer
-1. Install Python 3.10 atau lebih baru.
-2. Ekstrak ZIP ini.
-3. Buka terminal di folder proyek.
-4. Jalankan:
-   ```bash
-   pip install -r requirements.txt
-   uvicorn app:app --host 0.0.0.0 --port 8000
-   ```
-5. Buka `http://127.0.0.1:8000`.
+## Struktur
+- `app.py` — backend API `/api/tts`
+- `static/index.html` — antarmuka web, pemutar audio, dan tombol download MP3
+- `requirements.txt` — dependensi Python
+- `render.yaml` — konfigurasi deploy Render Blueprint
 
-## Mengakses dari HP Android
-Komputer dan HP harus berada pada jaringan Wi-Fi yang sama. Jalankan server dengan `--host 0.0.0.0`, lalu buka alamat IP lokal komputer, misalnya `http://192.168.1.10:8000` dari Chrome Android. Untuk akses dari internet, deploy server ke layanan hosting Python yang mendukung FastAPI.
+## Jalankan lokal
+```bash
+pip install -r requirements.txt
+uvicorn app:app --reload
+```
+Buka `http://127.0.0.1:8000`.
 
-## Catatan
-- Perlu koneksi internet saat membuat suara karena `edge-tts` mengakses layanan TTS online.
-- Output berupa MP3 dan tombol unduh menggunakan mekanisme unduhan browser; Android biasanya menyimpannya di folder Download/Unduhan.
-- Preset karakter adalah variasi gaya melalui pengaturan nada/kecepatan pada suara neural Indonesia, bukan suara resmi Roblox atau kloning suara tertentu.
-- Tidak ada batas karakter buatan di kolom teks. Teks sangat panjang bisa dibatasi oleh layanan TTS atau waktu proses; untuk naskah ekstrem, bagi menjadi beberapa bagian.
-- Untuk penggunaan publik/komersial, periksa ketentuan layanan penyedia TTS.
+## Deploy Render
+1. Upload/commit seluruh isi folder proyek ke root repository GitHub.
+2. Di Render, pilih **New > Blueprint** dan hubungkan repository.
+3. Render membaca `render.yaml`; lanjutkan deploy jika layanan tersedia untuk akun Anda.
+4. Setelah deploy, buka URL `.onrender.com` dan uji `/health`.
+
+Catatan: Render dapat meminta verifikasi akun sesuai kebijakan mereka. Jangan memasukkan data kartu jika Anda tidak nyaman. Paket gratis dan ketersediaannya dapat berubah mengikuti kebijakan Render.
+
+## Catatan suara
+Edge TTS membutuhkan koneksi internet dan layanan Microsoft Edge TTS. Preset karakter menggunakan suara neural Indonesia Ardi/Gadis dengan variasi rate/pitch; ini bukan voice cloning.
