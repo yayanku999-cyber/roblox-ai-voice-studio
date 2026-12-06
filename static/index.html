@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox AI Voice Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101323;color:white;font-family:Arial,sans-serif}
+main{max-width:650px;margin:auto}
+h1{text-align:center;color:#a9a4ff}
+.card{background:#1b2138;border:1px solid #394363;border-radius:16px;padding:18px;margin:15px 0}
+label{display:block;margin:13px 0 7px;color:#d8dafa}
+select,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #485276;background:#101629;color:white;font-size:15px}
+textarea{height:220px;resize:vertical;line-height:1.5}
+button{width:100%;padding:15px;margin-top:12px;border:0;border-radius:11px;background:linear-gradient(100deg,#696cff,#b45cdb);color:white;font-weight:bold;font-size:16px}
+button:disabled{opacity:.5}
+audio{width:100%;margin-top:15px}
+#status{font-size:13px;color:#c5c9e5;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>🎙️ Roblox AI Voice Studio</h1>
+<p style="text-align:center">Buat suara karakter Roblox dari narasi kamu!</p>
+
+<div class="card">
+<h3>🎭 Pengaturan Suara</h3>
+
+<label>Bahasa</label>
+<select><option>Bahasa Indonesia</option></select>
+
+<label>Jenis Kelamin</label>
+<select id="gender" onchange="updateCharacters()">
+<option value="pria">Pria</option>
+<option value="wanita">Wanita</option>
+</select>
+
+<label>Karakter Suara</label>
+<select id="character"></select>
+
+<label>Emosi / Vibe</label>
+<select id="emotion">
+<option value="ceria">😄 Ceria</option>
+<option value="sedih">😢 Sedih</option>
+<option value="marah">😠 Marah</option>
+<option value="takut">😨 Takut</option>
+<option value="semangat">🔥 Semangat</option>
+<option value="santai">😎 Santai</option>
+<option value="puitis">🌙 Puitis</option>
+<option value="dramatis">🎬 Dramatis</option>
+</select>
+</div>
+
+<div class="card">
+<h3>📝 Masukkan Narasi</h3>
+<textarea id="narration" placeholder="Tulis narasi Roblox kamu di sini..."></textarea>
+<button id="generate" onclick="generateVoice()">✨ GENERATE VOICE</button>
+<div id="status">Siap membuat suara!</div>
+</div>
+
+<div class="card">
+<h3>🔊 Hasil Audio</h3>
+<audio id="player" controls style="display:none"></audio>
+<button id="download" disabled onclick="downloadMP3()">⬇️ DOWNLOAD MP3</button>
+</div>
+</main>
+
+<script>
+const presets={
+pria:[
+["noob_pria","Noob Kocak"],
+["pro_pria","Pro Player"],
+["kakak_pria","Kakak Santai"],
+["villain_pria","Villain"]
+],
+wanita:[
+["noob_wanita","Noob Girl"],
+["cute_wanita","Cute Girl"],
+["gamer_wanita","Gamer Girl"],
+["calm_wanita","Kakak Kalem"]
+]
+};
+
+let audioURL=null;
+
+function updateCharacters(){
+ const gender=document.getElementById("gender").value;
+ const select=document.getElementById("character");
+ select.innerHTML="";
+ presets[gender].forEach(item=>{
+  const option=document.createElement("option");
+  option.value=item[0];
+  option.textContent=item[1];
+  select.appendChild(option);
+ });
+}
+updateCharacters();
+
+async function generateVoice(){
+ const text=document.getElementById("narration").value.trim();
+ const status=document.getElementById("status");
+ const btn=document.getElementById("generate");
+ const download=document.getElementById("download");
+
+ if(!text){
+  status.textContent="Silakan masukkan narasi terlebih dahulu!";
+  return;
+ }
+
+ btn.disabled=true;
+ download.disabled=true;
+ status.textContent="⏳ Sedang membuat suara...";
+
+ try{
+  const response=await fetch("/api/tts",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    text:text,
+    character:document.getElementById("character").value,
+    emotion:document.getElementById("emotion").value
+   })
+  });
+
+  if(!response.ok){
+   const error=await response.json();
+   throw new Error(error.detail||"Gagal membuat suara");
+  }
+
+  const blob=await response.blob();
+
+  if(audioURL) URL.revokeObjectURL(audioURL);
+  audioURL=URL.createObjectURL(blob);
+
+  const player=document.getElementById("player");
+  player.src=audioURL;
+  player.style.display="block";
+  player.load();
+
+  download.disabled=false;
+  status.textContent="✅ Berhasil! Silakan dengarkan atau download MP3.";
+
+ }catch(error){
+  status.textContent="❌ "+error.message;
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+function downloadMP3(){
+ if(!audioURL)return;
+ const link=document.createElement("a");
+ link.href=audioURL;
+ link.download="Roblox-Voice.mp3";
+ link.click();
+}
+</script>
+</body>
+  </html>
+  
